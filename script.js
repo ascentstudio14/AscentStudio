@@ -175,6 +175,21 @@ const ASCENT_WHATSAPP = "7875041995";
         .join("\n");
 
       status.hidden = false;
+      const digits = String(ASCENT_WHATSAPP).replace(/\D/g, "");
+      const wa = digits.length >= 10 ? (digits.length === 10 ? "91" + digits : digits) : "";
+      const mail = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+      if (wa) {
+        // Preferred: send the enquiry to the studio's WhatsApp
+        const url = `https://wa.me/${wa}?text=${encodeURIComponent("Hello Ascent Studio, I have a project enquiry.\n\n" + body)}`;
+        status.innerHTML =
+          "WhatsApp should open with your enquiry ready. Please tap <strong>Send</strong> there to deliver it. If nothing opens, " +
+          `<a href="${url}" target="_blank" rel="noreferrer">open WhatsApp</a> or <a href="${mail}">email us instead</a>.`;
+        if (!window.open(url, "_blank", "noopener")) location.href = url;
+        return;
+      }
+
+      // Fallback when no WhatsApp number is set: open the visitor's email app
       status.innerHTML =
         "Your email app should open with the enquiry ready to send. If nothing opens, " +
         `<button type="button" class="link-btn">copy the enquiry</button> and email it to <a href="mailto:${EMAIL}">${EMAIL}</a>.`;
@@ -186,8 +201,7 @@ const ASCENT_WHATSAPP = "7875041995";
           ev.target.textContent = "copy failed — please select the text manually";
         }
       });
-
-      location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      location.href = mail;
     });
   }
 
